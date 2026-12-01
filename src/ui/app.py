@@ -25,8 +25,6 @@ from tools.hyprland import set_floating_rule
 
 def signal_handler(sig, frame):
     """Immediately kill the process on signal"""
-    import os
-
     os._exit(0)
 
 
@@ -160,9 +158,6 @@ def initialize_and_start():
     GLib.set_application_name("MicroControl")
 
     # GTK must be initialized before any IconTheme/Window use.
-    # (main() does this via Gtk.init_check; this entry point did not,
-    # so fresh launches crashed in icon preloading.)
-    Gtk.init_check()
     if not Gtk.init_check()[0]:
         sys.stderr.write("Failed to initialize GTK\n")
         sys.exit(1)

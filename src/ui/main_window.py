@@ -3,9 +3,6 @@
 import gi  # type: ignore
 import threading
 import sys
-import json
-import os
-from datetime import datetime
 import signal
 
 from utils.arg_parser import ArgParse
@@ -44,10 +41,6 @@ TAB_ICONS = {
 class MicroControl(Gtk.Window):
 
     def __init__(self, txt: Translation, arg_parser: ArgParse, logging: Logger) -> None:
-        # Initialize cache directory
-        self.cache_dir = os.path.expanduser("~/.cache/microcontrol")
-        os.makedirs(self.cache_dir, exist_ok=True)
-
         # Initialize thread safety mechanisms
         self._initialized = False
         self._is_destroyed = False
@@ -222,41 +215,8 @@ class MicroControl(Gtk.Window):
         # Show all widgets
         self.show_all()
 
-    def get_cache_file(self, tab_name):
-        """Get cache file path for a tab"""
-        return os.path.join(self.cache_dir, f"{tab_name}.json")
-
-    def load_from_cache(self, tab_name):
-        """Load tab data from cache if valid"""
-        cache_file = self.get_cache_file(tab_name)
-        if not os.path.exists(cache_file):
-            return None
-
-        try:
-            with open(cache_file, 'r') as f:
-                data = json.load(f)
-                # Check if cache is expired (1 hour)
-                cache_time = datetime.fromisoformat(data['timestamp'])
-                if (datetime.now() - cache_time).total_seconds() > 3600:
-                    return None
-                return data['state']
-        except Exception:
-            return None
-
-    def save_to_cache(self, tab_name, state):
-        """Save tab state to cache"""
-        try:
-            cache_file = self.get_cache_file(tab_name)
-            with open(cache_file, 'w') as f:
-                json.dump({
-                    'timestamp': datetime.now().isoformat(),
-                    'state': state
-                }, f)
-        except Exception as e:
-            self.logging.log(LogLevel.Warn, f"Failed to cache {tab_name} state: {e}")
-
     def lazy_load_tab(self, notebook, page, page_num):
-        """Instantiate tab on first switch if not yet created, using cache if available"""
+        """Instantiate tab on first switch if not yet created"""
         # Determine tab name by page_num
         tab_name = None
         for name, num in self.tab_pages.items():
@@ -281,16 +241,7 @@ class MicroControl(Gtk.Window):
                 tab_class = TAB_CLASSES.get(tab_name)
                 if not tab_class:
                     return False
-                # Try loading from cache first
-                cached_state = self.load_from_cache(tab_name)
                 tab_instance = tab_class(self.logging, self.txt)
-
-                if cached_state and hasattr(tab_instance, 'load_state'):
-                    try:
-                        tab_instance.load_state(cached_state)
-                    except Exception as e:
-                        self.logging.log(LogLevel.Warn, f"Failed to load {tab_name} from cache: {e}")
-
                 tab_instance.show_all()
                 self.notebook.remove_page(page_num)
                 new_page_num = self.notebook.insert_page(
@@ -300,12 +251,6 @@ class MicroControl(Gtk.Window):
                 )
                 self.tabs[tab_name] = tab_instance
                 self.tab_pages[tab_name] = new_page_num
-                # Save to cache if tab supports it
-                if hasattr(tab_instance, 'get_state'):
-                    try:
-                        self.save_to_cache(tab_name, tab_instance.get_state())
-                    except Exception as e:
-                        self.logging.log(LogLevel.Warn, f"Failed to cache {tab_name} state: {e}")
 
                 self.logging.log(LogLevel.Info, f"Lazily created tab: {tab_name}")
                 self.show_all()

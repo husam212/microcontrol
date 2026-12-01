@@ -11,11 +11,6 @@ import os
 
 from utils.logger import LogLevel, Logger
 
-BLUEZ_SERVICE_NAME = "org.bluez"
-BLUEZ_ADAPTER_INTERFACE = "org.bluez.Adapter1"
-BLUEZ_DEVICE_INTERFACE = "org.bluez.Device1"
-DBUS_OM_IFACE = "org.freedesktop.DBus.ObjectManager"
-DBUS_PROP_IFACE = "org.freedesktop.DBus.Properties"
 BLUEZ_SERVICE_NAME = 'org.bluez'
 BLUEZ_ADAPTER_INTERFACE = 'org.bluez.Adapter1'
 BLUEZ_DEVICE_INTERFACE = 'org.bluez.Device1'
@@ -38,7 +33,6 @@ class BluetoothManager:
             # Initialize DBus with mainloop
             dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
             self.bus = dbus.SystemBus()
-            self.mainloop = GLib.MainLoop()
 
             # Find the adapter
             self.adapter_path = self.find_adapter()

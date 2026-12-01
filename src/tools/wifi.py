@@ -217,9 +217,6 @@ def connect_network(
 def _connect_with_password(ssid: str, password: str, remember: bool, logging: Logger) -> bool:
     """Helper function to connect to a network with a password"""
     try:
-        # Get networks but don't use the unused variable
-        get_wifi_networks(logging)
-
         # Default to creating a new connection with explicit security settings
         logging.log(LogLevel.Info, f"Creating connection for network: {ssid}")
 
@@ -441,34 +438,12 @@ def forget_network(ssid: str, logging: Logger) -> bool:
         return False
 
 
-def get_pillow_install_instructions():
-    """Returns installation instructions for Pillow on various distros"""
-    instructions = (
-        "Pillow (Python Imaging Library) is required for QR code generation.\n"
-        "Install it for your distribution:\n\n"
-        "Alpine: sudo apk add py3-pillow\n"
-        "Fedora: sudo dnf install python3-pillow\n"
-        "Debian/Ubuntu: sudo apt install python3-pillow\n"
-        "Arch: sudo pacman -S python-pillow\n"
-        "Void: sudo xbps-install python3-pillow\n\n"
-        "After installing, restart the application."
-    )
-    print(instructions)
-
-
 def generate_wifi_qrcode(ssid: str, password: str, security: str, logging: Logger) -> str:
     """Generate qr_code for the wifi
 
     Returns:
-        str: path to generated qr code image or installation instructions
+        str: path to generated qr code image
     """
-    # First check if Pillow is available
-    try:
-        import qrcode
-    except ImportError:
-        get_pillow_install_instructions()
-
-    # Define temp_dir at the beginning to avoid 'possibly unbound' error
     temp_dir = Path("/tmp/microcontrol")
 
     try:
@@ -483,7 +458,6 @@ def generate_wifi_qrcode(ssid: str, password: str, security: str, logging: Logge
         security_type = "WPA" if security.lower() != "none" else "nopass"
         wifi_string = f"WIFI:T:{security_type};S:{ssid};P:{password};;"
 
-        # generate the qr code
         # generate the qr code
         qr_code = qrcode.QRCode(
             version=1,

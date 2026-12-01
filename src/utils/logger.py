@@ -99,20 +99,10 @@ class Logger:
         self.__log_file = None
 
         if self.__log_file_name != "":
-            if self.__log_file_name.isdigit():
-                digit: int = int(self.__log_file_name)
-
-                if digit in range(4):
-                    self.__log_level = digit
-                else:
-                    self.log(LogLevel.Error, "Invalid log level provided")
-            elif not self.__log_file_name.isdigit():
-                if not os.path.isfile(self.__log_file_name):
-                    self.__log_file = open(self.__log_file_name, "x")
-                else:
-                    self.__log_file = open(self.__log_file_name, "a")
+            if not os.path.isfile(self.__log_file_name):
+                self.__log_file = open(self.__log_file_name, "x")
             else:
-                self.log(LogLevel.Error, "Invalid option for argument log")
+                self.__log_file = open(self.__log_file_name, "a")
 
     def __del__(self):
         if hasattr(self, '_Logger__log_file') and self.__log_file is not None:

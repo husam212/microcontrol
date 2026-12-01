@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Daemon service: applies the saved display layout whenever the set of
-connected displays changes (and once at startup, for login), by watching
-the wlr-output-management connection from the daemon's main loop.
+"""Daemon service: applies the saved display layout and the blue light filter
+whenever the set of connected displays changes (and once at startup, for
+login), by watching the wlr-output-management connection from the daemon's
+main loop.
 
 Only a change in which displays are connected triggers it, not other
 changes (the app applying a new layout, a scale change, ...), so it never
@@ -14,6 +15,7 @@ from typing import FrozenSet, Optional
 from gi.repository import GLib  # type: ignore
 
 from tools import output_management as om
+from tools.display import apply_bluelight
 from tools.multi_display import DisplayBackend
 from utils.logger import LogLevel, Logger
 
@@ -80,4 +82,10 @@ class DisplayService:
             self.backend.apply_saved_layout()
         except Exception as e:
             self.logging.log(LogLevel.Error, f"Failed to apply the display layout: {e}")
+        try:
+            # gammastep only covers the displays connected when it started,
+            # so restart it to apply the blue light to the new set
+            apply_bluelight(self.logging)
+        except Exception as e:
+            self.logging.log(LogLevel.Error, f"Failed to apply the blue light: {e}")
         return False

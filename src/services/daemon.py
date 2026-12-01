@@ -7,8 +7,8 @@ session bus name BUS_NAME, and exits if another instance already does.
 Window options (-w, --size, ...) are ignored; --log works as in the app.
 
 Features:
-* applying the saved display layout when displays are plugged in or out
-  (services/display_service.py)
+* applying the saved display layout and blue light filter when displays are
+  plugged in or out (services/display_service.py)
 * switching to the power profile chosen for AC power or battery when the
   power source changes (services/power_service.py)
 """

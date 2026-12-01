@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import gi  # type: ignore
-import subprocess
 
 from utils.logger import LogLevel, Logger
 from utils.translations import Translation
@@ -10,7 +9,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # type: ignore
 
 from utils.settings import load_settings, save_settings
-from tools.display import get_brightness, set_brightness
+from tools.display import apply_bluelight, get_brightness, set_brightness
 from tools.multi_display import (
     MODE_JOIN, MODE_MIRROR, MODE_SINGLE, detect_mode, get_display_backend,
 )
@@ -584,19 +583,7 @@ class DisplayTab(Gtk.Box):
         settings = load_settings(self.logging)
         settings["gamma"] = temperature
         save_settings(settings, self.logging)
-
-        # Kill any existing gammastep process
-        subprocess.run(
-            ["pkill", "-f", "gammastep"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        # Start new gammastep process with new temperature
-        subprocess.Popen(
-            ["gammastep", "-O", str(temperature)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        apply_bluelight(self.logging)
 
     def on_bluelight_changed(self, scale):
         """Handle blue light scale changes"""

@@ -1069,12 +1069,6 @@ class VolumeTab(Gtk.Box):
                         if combo.get_active() != current_index:
                              combo.set_active(current_index)
                     GLib.idle_add(revert_ui_on_error)
-                finally:
-                    # Release lock in the thread that acquired it, after all operations
-                    # However, the primary lock is released in the main path.
-                    # This secondary lock management needs careful thought if do_set_sink is complex.
-                    # For now, the main lock is released outside this thread.
-                    pass
             
             # Offload the potentially blocking operation
             thread = threading.Thread(target=do_set_sink)
